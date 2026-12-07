@@ -5,7 +5,7 @@ import { ObsRoot, ObsLinksButton, isObsMode } from './AuctionObsPanels'; // OBS 
 
 const SOCKET_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const OVERLAY_MS = { sold: 6400, unsold: 5400 };
-const DW = 920, DH = 800;          // design size of the stage; it is scaled to fit the window (no page scroll)
+const DW = 940, DH = 800;          // design size of the stage; it is scaled to fit the window (no page scroll)
 const TEAM_CARD_W = 352;           // team card width (340) + gap (12) used by the running team strip
 
 /* ---------------- helpers ---------------- */
@@ -446,39 +446,27 @@ function TeamRoster({ team, onClose }) {
 }
 
 /* ---------------- player card (center) ---------------- */
-// the whole photo is shown (nothing is cropped); a blurred copy of it fills the empty sides. No photo -> man icon
+// the photo fills the whole card. No photo -> man icon
 function PlayerPhoto({ src, name }) {
   const [bad, setBad] = useState(false);
   useEffect(() => { setBad(false); }, [src]);
   if (!src || bad) return <div className="au-man"><ManIcon /></div>;
-  return (
-    <>
-      <img className="au-ph-bg" src={src} alt="" aria-hidden="true" />
-      <img className="au-ph" src={src} alt={name || ''} onError={() => setBad(true)} />
-    </>
-  );
+  return <img className="au-ph" src={src} alt={name || ''} onError={() => setBad(true)} />;
 }
 
+// only the photo, the name and the base price
 function PlayerBox({ entry, base, label = 'BASE PRICE', half = false, solo = false, fx = '', children }) {
-  const p = entry.player, s = p.stats || {};
+  const p = entry.player;
   return (
     <div className={`au-pw ${half ? 'half' : ''} ${solo ? 'solo' : ''} ${fx}`}>
       <div className="au-pi">
         <div className="au-pcard">
+          <PlayerPhoto src={p.image} name={p.name} />
+          <div className="au-shade" />
           {!fx && <div className="au-badge">● LIVE</div>}
-          <div className="au-frame">
-            <PlayerPhoto src={p.image} name={p.name} />
-            <span className="au-ribbon">{entry.category}</span>
-          </div>
           <div className="au-info">
             <h2 title={p.name}>{p.name}</h2>
             <div className="au-base">{label} <b>{fmt(base)}</b></div>
-          </div>
-          <div className="au-stats">
-            {[['MAT', s.matches], ['RUNS', s.runs], ['4s/6s', `${s.fours || 0}/${s.sixes || 0}`],
-              ['SR', Number(s.strikeRate || 0).toFixed(1)], ['WKTS', s.wickets], ['ECON', Number(s.economy || 0).toFixed(1)]].map(([k, v]) => (
-              <div key={k}><b>{v || 0}</b><span>{k}</span></div>
-            ))}
           </div>
         </div>
       </div>
@@ -752,7 +740,7 @@ const CSS = `
 .au-scene { position: relative; z-index: 2; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 22px; }
 
 /* player stays the same (big) size whether or not a team is bidding */
-.au-row { --pw: 440px; --ph: 580px; --slot: 340px; --gap: 28px; --sw: 340px;
+.au-row { --pw: 560px; --ph: 560px; --slot: 340px; --gap: 28px; --sw: 340px;
   display: flex; align-items: center; justify-content: center; gap: var(--gap); }
 .au-pw { --k: 1; position: relative; flex: none; width: calc(var(--pw) * var(--k)); height: calc(var(--ph) * var(--k));
   transform: translateX(calc((var(--slot) + var(--gap)) / 2));
@@ -760,26 +748,22 @@ const CSS = `
 .au-pw.half { --k: 1; transform: none; }
 .au-pw.solo { transform: none; }
 .au-pi { width: var(--pw); height: var(--ph); transform: scale(var(--k)); transform-origin: 0 0; transition: transform .8s cubic-bezier(.3,.9,.3,1); }
-.au-pcard { position: relative; overflow: hidden; width: 100%; height: 100%; padding: 14px; border-radius: 26px; display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+.au-pcard { position: relative; overflow: hidden; width: 100%; height: 100%; border-radius: 28px;
   border: 3px solid transparent;
   background: linear-gradient(165deg, #243192 0%, #111852 48%, #080b2b 100%) padding-box, linear-gradient(135deg, #fff0b3, #e0a526 40%, #ffd54a 68%, #fff0b3) border-box;
   box-shadow: 0 0 46px rgba(255,200,60,.38), 0 18px 40px rgba(0,0,0,.45);
   animation: playerIn .9s cubic-bezier(.2,1.2,.3,1) both; }
 .au-pcard::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; z-index: 5; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,.2), transparent); animation: shine 3.4s ease-in-out infinite; }
-.au-badge { position: absolute; top: 24px; right: 24px; z-index: 4; background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.45); animation: blink 1.2s infinite; }
-.au-frame { position: relative; flex: 1 1 0; min-height: 0; border-radius: 18px; overflow: hidden; background: #0a0f33; border: 1px solid rgba(255,214,90,.5); box-shadow: inset 0 0 30px rgba(0,0,0,.45); }
-.au-ph-bg { position: absolute; left: -10%; top: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(20px) brightness(.5) saturate(1.4); }
-.au-ph { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
+/* photo fit: "cover" fills the whole card (edges may be cut). Change to "contain" to always show the full photo */
+.au-ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
 .au-man { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: rgba(170,180,234,.6); background: radial-gradient(circle at 50% 35%, rgba(90,110,230,.38), rgba(8,11,43,.92)); }
-.au-man svg { width: 46%; max-width: 170px; height: auto; }
-.au-ribbon { position: absolute; z-index: 3; left: 10px; top: 10px; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: linear-gradient(135deg, #ffe58a, #ffb300); color: #3a2a00; font-weight: 900; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; padding: 5px 13px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
-.au-info { flex: none; text-align: center; padding: 0 4px; }
-.au-pcard h2 { margin: 0; font-size: 2.05rem; line-height: 1.12; font-weight: 800; letter-spacing: .3px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 14px rgba(0,0,0,.55); }
-.au-base { margin-top: 6px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 2px; color: #aab4ea; font-weight: 700; }
-.au-base b { font-size: 1.35rem; letter-spacing: 0; color: #ffd54a; text-shadow: 0 0 14px rgba(255,200,60,.55); }
-.au-stats { flex: none; width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.au-stats div { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 7px 2px 6px; text-align: center; }
-.au-stats b { display: block; font-size: 1.3rem; line-height: 1.15; } .au-stats span { font-size: 12px; color: #98a3dc; letter-spacing: 1.5px; }
+.au-man svg { width: 52%; max-width: 240px; height: auto; }
+.au-shade { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to top, rgba(5,7,22,.94) 0%, rgba(5,7,22,.7) 22%, rgba(5,7,22,0) 52%); }
+.au-badge { position: absolute; top: 16px; right: 16px; z-index: 4; background: #dc2626; color: #fff; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,.45); animation: blink 1.2s infinite; }
+.au-info { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 20px 16px 20px; text-align: center; }
+.au-pcard h2 { margin: 0; font-size: 2.4rem; line-height: 1.1; font-weight: 800; letter-spacing: .3px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 2px 16px rgba(0,0,0,.7); }
+.au-base { margin-top: 8px; display: inline-flex; align-items: center; gap: 10px; font-size: 14px; letter-spacing: 2px; color: #cfd6ff; font-weight: 700; }
+.au-base b { font-size: 1.6rem; letter-spacing: 0; color: #ffd54a; text-shadow: 0 0 14px rgba(255,200,60,.6); }
 .au-pic-man { display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 35%, rgba(90,110,230,.45), #0a0f33); color: rgba(190,198,240,.75); border-color: rgba(255,214,90,.55); }
 .au-pic-man svg { width: 62%; height: 62%; }
 
@@ -939,17 +923,17 @@ const CSS = `
 @media (max-width: 720px) {
   .au { padding: 10px 8px 20px; }
   /* phone: player card on top, the bidding team under it, page scrolls normally */
-  .au-row { --pw: min(340px, calc(100vw - 32px)); --ph: calc(var(--pw) * 1.5); --slot: min(340px, calc(100vw - 32px)); --slotH: 230px; --gap: 14px;
+  .au-row { --pw: min(420px, calc(100vw - 24px)); --ph: var(--pw); --slot: min(340px, calc(100vw - 32px)); --slotH: 230px; --gap: 14px;
     --sw: calc(var(--ph) / 2 + var(--gap) + var(--slotH) / 2); flex-direction: column; }
   .au-pw, .au-pw.half, .au-pw.solo { transform: none; }
   .au-pw.swallow { animation: swallowV 1s .5s cubic-bezier(.6,0,.9,.4) forwards; }
   .au-slot { height: var(--slotH); }
   .au-slot:empty { display: flex; align-items: center; justify-content: center; border: 2px dashed rgba(255,255,255,.18); border-radius: 24px; }
   .au-slot:empty::before { content: 'Waiting for the first bid'; color: #8b95c9; font-size: 14px; }
-  .au-pcard { padding: 10px; gap: 8px; border-radius: 22px; }
-  .au-pcard h2 { font-size: 1.55rem; }
-  .au-base b { font-size: 1.2rem; }
-  .au-stats b { font-size: 1.15rem; }
+  .au-pcard { border-radius: 22px; }
+  .au-info { padding: 16px 12px 16px; }
+  .au-pcard h2 { font-size: 1.7rem; }
+  .au-base { font-size: 12px; } .au-base b { font-size: 1.3rem; }
   .au-bid-num { font-size: 3.6rem; }
   .au-stage { height: auto; padding: 18px 4px 22px; }
   .au-sold-grid b { font-size: 2.8rem; } .au-stamp-sold { font-size: 2.8rem; } .au-stamp-uns { font-size: 2.8rem; }
