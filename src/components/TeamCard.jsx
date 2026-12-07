@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Crest, Avatar, Pill, focusRing, SOFT } from './ui';
+import { Crest, Pill, focusRing, SOFT } from './ui';
+import PlayerAvatar from './PlayerAvatar';
 import { useTeams } from './TeamsContext';
 
 /* team tile: logo, name, a few player photos, player count */
@@ -15,7 +16,7 @@ export default function TeamCard({ name, to, group, compact = false }) {
       {group && <Pill color={SOFT}>{group}</Pill>}
       <div className="flex items-center justify-center -space-x-2 min-h-[1.75rem]">
         {players.slice(0, 4).map((p) => (
-          <Avatar key={p._id} src={p.image} name={p.name} size="w-7 h-7" text="text-[9px]" ring="ring-2 ring-[#060912]" />
+          <PlayerAvatar key={p._id} src={p.image} name={p.name} size="w-7 h-7" ring="ring-2 ring-[#060912]" />
         ))}
         {players.length > 4 && (
           <span className="w-7 h-7 rounded-full grid place-items-center text-[10px] font-bold bg-white/10 text-[#eef2ff] ring-2 ring-[#060912]">+{players.length - 4}</span>

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import { TeamsProvider } from './components/TeamsContext';
 import { GOLD, VIOLET } from './components/ui';
@@ -14,6 +14,9 @@ import TeamPage from './components/TeamPage';
 
 export default function App() {
   useEffect(() => { document.title = 'ARS X LIVE'; }, []);
+  // the auction page is a full-window screen: no site header and no footer there
+  const { pathname } = useLocation();
+  const bare = pathname === '/auction' || pathname === '/auction/';
 
   return (
     /* "dark" class keeps any dark: styles inside child components switched on */
@@ -32,7 +35,7 @@ export default function App() {
         }} />
       </div>
 
-      <Header />
+      {!bare && <Header />}
 
       <main className="flex-1">
         <Routes>
@@ -47,9 +50,11 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="border-t border-white/10 py-6 text-center text-sm text-[#93a0bd]">
-        © {new Date().getFullYear()} ARS X LIVE
-      </footer>
+      {!bare && (
+        <footer className="border-t border-white/10 py-6 text-center text-sm text-[#93a0bd]">
+          © {new Date().getFullYear()} ARS X LIVE
+        </footer>
+      )}
     </div>
     </TeamsProvider>
   );

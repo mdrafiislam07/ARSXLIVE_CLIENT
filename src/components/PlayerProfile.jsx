@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { Avatar, Crest, Pill, Empty, Icon, SOFT, GOLD, glass, focusRing } from './ui';
+import { Crest, Pill, Empty, Icon, SOFT, GOLD, glass, focusRing } from './ui';
+import PlayerAvatar from './PlayerAvatar';
 
 /* ---------- performance data helpers (works with flat or grouped stats) ---------- */
 const pretty = (k) => String(k).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase());
@@ -61,7 +62,6 @@ export default function PlayerProfile({ player, onClose }) {
   }, [onClose]);
 
   const sections = statSections(player.stats);
-  const dept = player.dept || player.department;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6 bg-black/70 backdrop-blur-sm" onClick={onClose} role="presentation">
@@ -74,7 +74,7 @@ export default function PlayerProfile({ player, onClose }) {
         </button>
 
         <div className="flex items-center gap-4 sm:gap-6 pr-10">
-          <Avatar src={player.image} name={player.name} size="w-24 h-24 sm:w-32 sm:h-32" text="text-3xl" ring="ring-2 ring-[#f2c14e]/60" />
+          <PlayerAvatar src={player.image} name={player.name} size="w-24 h-24 sm:w-32 sm:h-32" ring="ring-2 ring-[#f2c14e]/60" />
           <div className="min-w-0">
             <h2 className="font-['Barlow_Condensed'] text-3xl sm:text-5xl font-bold leading-tight text-[#eef2ff] break-words">{player.name}</h2>
             {player.team && (
@@ -83,9 +83,8 @@ export default function PlayerProfile({ player, onClose }) {
               </p>
             )}
             <div className="flex flex-wrap gap-2 mt-3">
-              {player.id && <Pill color={SOFT}>ID {player.id}</Pill>}
-              {dept && <Pill color={SOFT}>{dept}</Pill>}
-              {player.batch && <Pill color={SOFT}>Batch {player.batch}</Pill>}
+              {player.jersey && <Pill color={SOFT}>Jersey #{player.jersey}</Pill>}
+              {player.address && <Pill color={SOFT}>{player.address}</Pill>}
             </div>
           </div>
         </div>

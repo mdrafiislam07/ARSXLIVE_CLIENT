@@ -3,8 +3,9 @@ import { useParams, useSearchParams } from 'react-router-dom';
 import { useTeams } from './TeamsContext';
 import PlayerProfile, { statHighlights } from './PlayerProfile';
 import {
-  GOLD, CYAN, SOFT, glass, focusRing, Page, BackLink, Pill, Panel, Empty, Crest, Avatar, getSelectedTournament
+  GOLD, CYAN, SOFT, glass, focusRing, Page, BackLink, Pill, Panel, Empty, Crest, getSelectedTournament
 } from './ui';
+import PlayerAvatar from './PlayerAvatar';
 
 /* /sports/cricket/team/:teamName  -> player list + performance profile */
 export default function TeamPage() {
@@ -51,12 +52,12 @@ export default function TeamPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {players.map((p) => {
               const hi = statHighlights(p.stats);
-              const info = [p.id && `ID ${p.id}`, p.dept || p.department, p.batch && `Batch ${p.batch}`].filter(Boolean).join(' · ');
+              const info = [p.jersey && `Jersey #${p.jersey}`, p.address].filter(Boolean).join(' · ');
               return (
                 <button key={p._id} type="button" onClick={() => setOpenId(p._id)}
                   className={`text-left min-w-0 rounded-2xl border border-white/10 bg-white/5 p-4 flex flex-col gap-3 hover:-translate-y-0.5 hover:border-[#f2c14e]/40 transition ${focusRing}`}>
                   <div className="flex items-center gap-3">
-                    <Avatar src={p.image} name={p.name} size="w-14 h-14 sm:w-16 sm:h-16" text="text-base" />
+                    <PlayerAvatar src={p.image} name={p.name} size="w-14 h-14 sm:w-16 sm:h-16" />
                     <div className="min-w-0">
                       <b className="block text-[#eef2ff] leading-tight break-words">{p.name}</b>
                       {info && <span className="block text-xs sm:text-sm text-[#93a0bd] truncate">{info}</span>}
